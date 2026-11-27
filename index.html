@@ -1,1041 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rickard Borchers — Backend Developer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="4824585c-a33c-43ff-a5e5-bb4a42c74092"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    /* ── PHOSPHOR TERMINAL THEME (matched to perihelion-vigil-devlog) ── */
-    :root {
-      --bg:           #020d02;  /* near-black green */
-      --bg-panel:     #040f04;  /* panel / card surface */
-      --border:       #0d3d05;  /* phosphor-faint */
-      --phosphor:     #39ff14;  /* accent + headings */
-      --phosphor-mid: #2bc70e;  /* body / secondary text */
-      --phosphor-dim: #1a7a0a;  /* labels / meta / muted */
-      --amber:        #ffb000;  /* emphasis / single devlog link */
-      --text:         #39ff14;  /* phosphor body text */
-      --mono:         "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --display:      "VT323", "Share Tech Mono", monospace;
-      --nav-h:        60px;
-      /* legacy aliases (existing rules) → mapped to phosphor palette */
-      --surface:  var(--bg-panel);
-      --card:     var(--bg-panel);
-      --indigo:   var(--phosphor);
-      --indigo-h: var(--phosphor);
-      --muted:    var(--phosphor-mid);
-      --subtle:   var(--phosphor-dim);
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 16px;
-      line-height: 1.65;
-      letter-spacing: 0.02em;
-      text-shadow: 0 0 1px rgba(57, 255, 20, 0.45);
-    }
-
-    /* CRT scanline overlay */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      background: repeating-linear-gradient(to bottom,
-        rgba(0,0,0,0) 0,
-        rgba(0,0,0,0) 2px,
-        rgba(0,0,0,0.18) 3px);
-      opacity: 0.5;
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: var(--nav-h);
-      background: rgba(2, 13, 2, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2rem;
-    }
-
-    .nav-logo {
-      font-family: var(--display);
-      font-weight: 400;
-      font-size: 1.4rem;
-      color: var(--text);
-      text-decoration: none;
-      letter-spacing: 0.02em;
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
-    }
-
-    .nav-logo span { color: var(--indigo); }
-
-    .nav-links {
-      display: flex;
-      gap: 1.25rem;
-      list-style: none;
-      margin-left: auto;
-    }
-
-    .nav-status { margin-left: 1.75rem; }
-
-    .nav-links a {
-      color: var(--subtle);
-      text-decoration: none;
-      font-size: 0.875rem;
-      letter-spacing: 0.04em;
-      transition: color 0.15s, text-shadow 0.15s;
-    }
-
-    .nav-links a::before { content: "[ "; }
-    .nav-links a::after  { content: " ]"; }
-
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--indigo);
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
-    }
-
-    /* status block — top right */
-    .nav-status {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 1px;
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      line-height: 1.3;
-      color: var(--subtle);
-    }
-
-    .nav-status em { color: var(--indigo); font-style: normal; }
-
-    .cursor {
-      animation: blink 1.1s step-end infinite;
-      color: var(--indigo);
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50%      { opacity: 0; }
-    }
-
-    .nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--text);
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    /* ── LAYOUT ── */
-    section {
-      padding: 6rem 2rem;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-size: 0.75rem;
-      font-weight: 400;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--indigo);
-      margin-bottom: 0.75rem;
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
-    }
-
-    .section-label::before { content: "[ "; color: var(--subtle); }
-    .section-label::after  { content: " ]"; color: var(--subtle); }
-
-    h2 {
-      font-family: var(--display);
-      font-size: clamp(2.1rem, 5vw, 2.9rem);
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      margin-bottom: 1rem;
-      color: var(--indigo);
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
-    }
-
-    .divider {
-      width: 120px;
-      height: 1px;
-      background: linear-gradient(90deg, var(--indigo), transparent);
-      margin-bottom: 3rem;
-    }
-
-    /* ── HERO ── */
-    #hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-top: calc(var(--nav-h) + 2rem);
-      max-width: 1000px;
-    }
-
-    .hero-eyebrow {
-      font-size: 0.9rem;
-      font-weight: 400;
-      color: var(--subtle);
-      letter-spacing: 0.08em;
-      margin-bottom: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .hero-eyebrow em { color: var(--phosphor); font-style: normal; }
-    .hero-eyebrow .sep { color: var(--phosphor-dim); margin: 0 0.3rem; }
-
-    h1 {
-      font-family: var(--display);
-      font-size: clamp(3rem, 9vw, 5.5rem);
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      line-height: 1.0;
-      margin-bottom: 1.5rem;
-      color: var(--text);
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
-    }
-
-    h1 span {
-      color: var(--indigo);
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.7), 0 0 18px rgba(57, 255, 20, 0.35);
-    }
-
-    .hero-tagline {
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      color: var(--muted);
-      max-width: 560px;
-      margin-bottom: 2.5rem;
-      line-height: 1.7;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.6rem 1.2rem;
-      border-radius: 2px;
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      font-weight: 400;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      transition: color 0.15s, background 0.15s, box-shadow 0.15s, text-shadow 0.15s;
-      cursor: pointer;
-    }
-
-    .btn::before { content: "[ "; }
-    .btn::after  { content: " ]"; }
-
-    .btn-primary {
-      background: transparent;
-      color: var(--indigo);
-      border: 1px solid var(--indigo);
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
-    }
-
-    .btn-primary:hover {
-      background: rgba(57, 255, 20, 0.1);
-      box-shadow: 0 0 14px rgba(57, 255, 20, 0.25);
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--subtle);
-      border: 1px solid var(--border);
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--indigo);
-      color: var(--indigo);
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
-    }
-
-    .hero-scroll {
-      margin-top: 5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--subtle);
-      font-size: 0.8rem;
-    }
-
-    .scroll-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--indigo);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    /* ── ABOUT ── */
-    #about { border-top: 1px solid var(--border); }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-      align-items: start;
-    }
-
-    .hero-inner {
-      display: flex;
-      align-items: center;
-      gap: 3.5rem;
-      width: 100%;
-    }
-
-    .hero-content { flex: 1; }
-
-    .hero-photo-frame {
-      flex-shrink: 0;
-      margin: 0;
-      padding: 10px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      box-shadow: 0 0 22px rgba(57, 255, 20, 0.12);
-    }
-
-    .hero-photo-frame figcaption {
-      margin-top: 9px;
-      font-size: 0.66rem;
-      letter-spacing: 0.08em;
-      text-align: center;
-      color: var(--subtle);
-    }
-
-    .hero-photo {
-      display: block;
-      width: 300px;
-      height: 300px;
-      border-radius: 2px;
-      object-fit: cover;
-      border: 1px solid var(--phosphor-dim);
-      filter: grayscale(1) sepia(1) hue-rotate(64deg) saturate(2.4) brightness(0.72) contrast(1.25);
-    }
-
-    .about-text p {
-      color: var(--muted);
-      margin-bottom: 1rem;
-      line-height: 1.75;
-    }
-
-    .about-text p:last-child { margin-bottom: 0; }
-
-    .about-text strong { color: var(--text); font-weight: 600; }
-
-    .about-stats {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 1.25rem 1.5rem;
-      transition: border-color 0.2s;
-    }
-
-    .stat-card:hover { border-color: var(--indigo); }
-
-    .stat-number {
-      font-family: var(--display);
-      font-size: 2.2rem;
-      font-weight: 400;
-      color: var(--indigo);
-      letter-spacing: 0.02em;
-      line-height: 1;
-      margin-bottom: 0.25rem;
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    /* ── PROJECTS ── */
-    #projects { border-top: 1px solid var(--border); }
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-    }
-
-    .project-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 1.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      transition: border-color 0.25s, transform 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: var(--indigo);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.3s;
-    }
-
-    .project-card:hover {
-      border-color: var(--indigo);
-      transform: translateY(-3px);
-    }
-
-    .project-card:hover::before { transform: scaleX(1); }
-
-    .project-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-    }
-
-    .project-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-
-    .project-link {
-      color: var(--muted);
-      text-decoration: none;
-      flex-shrink: 0;
-      transition: color 0.2s;
-    }
-
-    .project-link:hover { color: var(--indigo); }
-
-    .project-link svg { display: block; }
-
-    .project-desc {
-      font-size: 0.875rem;
-      color: var(--muted);
-      line-height: 1.65;
-      flex: 1;
-    }
-
-    .project-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: auto;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 400;
-      padding: 0.2rem 0.6rem;
-      border-radius: 2px;
-      background: rgba(57, 255, 20, 0.05);
-      color: var(--subtle);
-      border: 1px solid var(--border);
-      letter-spacing: 0.04em;
-    }
-
-    .tag::before { content: "› "; color: var(--indigo); }
-
-    /* single standout devlog action (Perihelion Vigil only) */
-    .devlog-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      align-self: flex-start;
-      margin-top: 0.25rem;
-      padding: 0.5rem 1rem;
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--amber);
-      border: 1px solid var(--amber);
-      border-radius: 2px;
-      text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
-      transition: background 0.15s, box-shadow 0.15s, text-shadow 0.15s;
-    }
-
-    .devlog-link::before { content: "[ "; color: var(--amber); }
-    .devlog-link::after  { content: " ]"; color: var(--amber); }
-
-    .devlog-link:hover {
-      background: rgba(255, 176, 0, 0.1);
-      box-shadow: 0 0 16px rgba(255, 176, 0, 0.3);
-      text-shadow: 0 0 10px rgba(255, 176, 0, 0.9);
-    }
-
-    /* ── SKILLS ── */
-    #skills { border-top: 1px solid var(--border); }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-    }
-
-    .skill-group {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 1.25rem 1.5rem;
-      transition: border-color 0.2s;
-    }
-
-    .skill-group:hover { border-color: var(--indigo); }
-
-    .skill-group-title {
-      font-size: 0.7rem;
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--indigo);
-      margin-bottom: 0.85rem;
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
-    }
-
-    .skill-group-title::before { content: "[ "; color: var(--subtle); }
-    .skill-group-title::after  { content: " ]"; color: var(--subtle); }
-
-    .skill-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .skill-item {
-      font-size: 0.825rem;
-      color: var(--muted);
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-
-    .skill-item::before {
-      content: '';
-      display: inline-block;
-      width: 4px;
-      height: 4px;
-      margin-top: 0.55em;
-      border-radius: 50%;
-      background: var(--subtle);
-      flex-shrink: 0;
-    }
-
-    /* ── CONTACT ── */
-    #contact {
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-
-    #contact > * { margin-left: auto; margin-right: auto; }
-
-    #contact .section-label { display: block; }
-    #contact h2 { max-width: 500px; }
-
-    .contact-sub {
-      color: var(--muted);
-      max-width: 440px;
-      margin-bottom: 2.5rem;
-      font-size: 0.95rem;
-    }
-
-    .contact-links {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 3rem;
-    }
-
-    .contact-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.875rem;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.6rem 1.1rem;
-      transition: all 0.2s;
-    }
-
-    .contact-item:hover {
-      color: var(--text);
-      border-color: var(--indigo);
-      background: rgba(57, 255, 20, 0.07);
-    }
-
-    /* emphasis → accent (amber), per devlog convention */
-    em { color: var(--amber); font-style: normal; }
-
-    code {
-      font-family: var(--mono);
-      font-size: 0.85em;
-      color: var(--amber);
-      background: var(--bg-panel, #040f04);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.05em 0.35em;
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2.5rem 2rem;
-      text-align: center;
-      color: var(--subtle);
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-    }
-
-    .footer-title {
-      font-family: var(--display);
-      font-size: 1.2rem;
-      color: var(--indigo);
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
-      margin-bottom: 0.4rem;
-    }
-
-    footer .cursor { color: var(--indigo); }
-
-    /* hidden easter egg — barely visible until you go looking */
-    .egg {
-      display: inline-block;
-      margin-top: 1.5rem;
-      font-size: 0.62rem;
-      letter-spacing: 0.06em;
-      color: rgba(57, 255, 20, 0.06);
-      text-decoration: none;
-      text-shadow: none;
-      cursor: default;
-      transition: color 0.4s, text-shadow 0.4s;
-      user-select: none;
-    }
-
-    .egg:hover {
-      color: var(--amber);
-      text-shadow: 0 0 8px rgba(255, 176, 0, 0.7);
-      cursor: pointer;
-    }
-
-    /* ── BOOT SEQUENCE ── */
-    .boot-line {
-      min-height: 2.6em;
-      margin-bottom: 1.5rem;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      color: var(--subtle);
-      white-space: pre-line;
-    }
-
-    .hero-inner { transition: opacity 0.7s ease, transform 0.7s ease; }
-
-    html.booting .hero-inner {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    /* ── FADE-IN ANIMATION ── */
-    .fade-in {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    .fade-in.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ── MOBILE ── */
-    @media (max-width: 768px) {
-      nav { padding: 0 1.25rem; }
-
-      .nav-status { display: none; }
-      .nav-links { margin-left: 0; }
-
-      .nav-links {
-        display: none;
-        position: fixed;
-        top: var(--nav-h);
-        left: 0; right: 0;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        padding: 1.5rem;
-        gap: 1.25rem;
-      }
-
-      .nav-links.open { display: flex; }
-      .nav-links a { font-size: 1rem; }
-      .nav-toggle { display: block; }
-
-      section { padding: 4rem 1.25rem; }
-
-      #hero { min-height: calc(100vh - var(--nav-h)); }
-
-      .about-grid { grid-template-columns: 1fr; }
-      .hero-inner { flex-direction: column-reverse; gap: 2rem; }
-
-      .projects-grid { grid-template-columns: 1fr; }
-
-      .skills-grid { grid-template-columns: 1fr 1fr; }
-
-      .project-card.featured { padding: 1.5rem; }
-
-      /* keep the frame no wider than its photo — the caption wraps instead */
-      .hero-photo { width: 220px; height: 220px; }
-      .hero-photo-frame { max-width: 242px; }
-      .hero-photo-frame figcaption { font-size: 0.6rem; white-space: normal; }
-    }
-
-    @media (max-width: 640px) {
-      .skills-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ── FEATURED PROJECT ── */
-    .project-card.featured {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, #040f04 0%, #061306 100%);
-      border-color: rgba(57, 255, 20, 0.3);
-      padding: 2.25rem;
-    }
-
-    .project-card.featured .project-name { font-size: 1.4rem; }
-
-    .featured-badge {
-      font-size: 0.65rem;
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--indigo);
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.2rem 0.55rem;
-      flex-shrink: 0;
-      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
-    }
-
-    .featured-badge::before { content: "[ "; color: var(--subtle); }
-    .featured-badge::after  { content: " ]"; color: var(--subtle); }
-
-    .project-name-row {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .project-summary {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .project-media {
-      background: #061306;
-      border: 1px dashed var(--border);
-      border-radius: 2px;
-      height: 180px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--subtle);
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-    }
-
-    .project-card.featured .project-media { height: 200px; }
-
-    .featured-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      align-items: start;
-    }
-
-    .project-bullets-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--subtle);
-      margin-bottom: 0.5rem;
-    }
-
-    .project-bullets {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .project-bullets li {
-      font-size: 0.825rem;
-      color: var(--muted);
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-      line-height: 1.5;
-    }
-
-    .project-bullets li::before {
-      content: '›';
-      display: inline-block;
-      color: var(--indigo);
-      flex-shrink: 0;
-      line-height: 1.5;
-    }
-
-    .project-challenge {
-      font-size: 0.8rem;
-      color: var(--subtle);
-      border-left: 2px solid var(--indigo);
-      padding-left: 0.75rem;
-      line-height: 1.5;
-    }
-
-    .project-challenge strong { color: var(--muted); }
-
-    /* ── ENJOY SECTION ── */
-    .enjoy-section {
-      border-top: 1px solid var(--border);
-      padding: 4rem 2rem;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    .enjoy-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
-    }
-
-    .enjoy-list li {
-      font-size: 0.9rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .enjoy-list li::before {
-      content: '';
-      display: inline-block;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--indigo);
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 768px) {
-      .featured-body { grid-template-columns: 1fr; gap: 1.25rem; }
-      .project-card.featured .project-media { height: 140px; }
-      .enjoy-section { padding: 3rem 1.25rem; }
-    }
-
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rickard Borchers, Java backend developer in Stockholm. Professional experience, technical skills and personal projects.">
+  <meta name="theme-color" content="#087779">
+  <title>Rickard Borchers &mdash; Backend Developer</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script src="desktop.js" defer></script>
 </head>
 <body>
-
-  <script>
-    // Hide the hero until the boot sequence finishes — skipped for reduced motion,
-    // with a hard fallback so the page can never stay hidden.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('booting');
-      setTimeout(function () {
-        document.documentElement.classList.remove('booting');
-      }, 4000);
-    }
-  </script>
-
-  <!-- NAV -->
-  <nav id="nav">
-    <a class="nav-logo" href="#hero">RB<span>_</span></a>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <div class="nav-status" aria-hidden="true">
-      <span>BUILD: <em>2026.YH</em></span>
-      <span>NODE: <em>STOCKHOLM</em><span class="cursor">_</span></span>
-    </div>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <line x1="3" y1="6"  x2="21" y2="6"  id="t-top"/>
-        <line x1="3" y1="12" x2="21" y2="12" id="t-mid"/>
-        <line x1="3" y1="18" x2="21" y2="18" id="t-bot"/>
-      </svg>
-    </button>
-  </nav>
-
-  <!-- HERO -->
-  <section id="hero">
-    <div class="boot-line" id="boot-line" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <div class="hero-content">
-        <div class="hero-eyebrow">
-          STATUS: <em>AVAILABLE</em><span class="sep">/</span>NODE: <em>STOCKHOLM</em><span class="cursor">_</span>
+  <main class="desktop" id="desktop" aria-label="Rickard Borchers portfolio">
+    <nav class="desktop-icons" aria-label="Desktop shortcuts">
+      <a href="#about"><span class="icon icon-about" aria-hidden="true"></span><span>About Me</span></a>
+      <a href="#experience"><span class="icon icon-experience" aria-hidden="true"></span><span>Experience</span></a>
+      <a href="#skills"><span class="icon icon-skills" aria-hidden="true"></span><span>Technical Skills</span></a>
+      <a href="#projects"><span class="icon icon-projects" aria-hidden="true"></span><span>Projects</span></a>
+      <a href="#contact"><span class="icon icon-contact" aria-hidden="true"></span><span>Contact</span></a>
+      <a href="https://github.com/Winterunmute" target="_blank" rel="noopener"><span class="icon icon-github" aria-hidden="true"></span><span>GitHub</span></a>
+      <a href="https://linkedin.com/in/rickard-borchers" target="_blank" rel="noopener"><span class="icon icon-linkedin" aria-hidden="true"></span><span>LinkedIn</span></a>
+      <a class="game-shortcut" href="https://winterunmute.github.io/moles/" target="_blank" rel="noopener"><span class="icon icon-moles" aria-hidden="true"></span><span>MOLES</span></a>
+    </nav>
+    <section class="portfolio-window" id="about" aria-labelledby="heading-about" data-title="About Me" data-icon="about">
+      <nav class="window-nav" aria-label="About Me shortcuts"><a href="#experience">Experience</a><a href="#skills">Technical Skills</a><a href="#contact">Contact</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-about">
+        <h1 id="heading-about">Rickard Borchers</h1>
+        <div class="profile">
+          <img src="displaypic.jpg" alt="Rickard Borchers" width="72" height="72">
         </div>
-        <h1>Rickard<br><span>Borchers</span></h1>
-        <p class="hero-tagline">
-          Backend developer. Java engineer. 12+ years in IT operations, now building the things.
-          I got into computers because of games — I'm still building things nobody asked me to build.
-        </p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">See my work</a>
-          <a href="#contact" class="btn btn-ghost">Get in touch</a>
-        </div>
+        <p>I graduated from <strong>Nackademin's</strong> two-year YH Java Developer programme in June 2026 &mdash; 400p, with distinction (VG) in IT security, Java backend and the thesis project. Before that: 12+ years in IT operations at IBM, TeleComputing/PwC, PostNord, and Folksam.</p>
+        <p>That background means I understand how production systems actually behave. At <strong>56N Software AB</strong> (LIA internship), I found critical security vulnerabilities on my own initiative &mdash; plaintext credentials in version control and a publicly exposed super-admin registration endpoint &mdash; and bridged a Sweden&ndash;India dev team.</p>
+        <p>Gaming has been part of my life for 30+ years &mdash; started on a 386 at five. It's the reason I got into computers, learned to code, and started building tools and game systems. Along the way, I took KTH courses in C and embedded electronics, worked with PIC microcontrollers and a bit of assembly, built electronic instruments in Max/MSP, and put together Eurorack setups.</p>
       </div>
-      <figure class="hero-photo-frame">
-        <img src="displaypic.jpg" alt="Rickard Borchers" class="hero-photo">
-        <figcaption>[ VISUAL FEED // NODE: STOCKHOLM ]</figcaption>
-      </figure>
-    </div>
-    <div class="hero-scroll">
-      <div class="scroll-dot"></div>
-      Scroll to explore
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about">
-    <p class="section-label">About</p>
-    <h2>Who I am</h2>
-    <div class="divider"></div>
-    <div class="about-grid fade-in">
-      <div class="about-text">
-        <p>
-          I graduated from <strong>Nackademin's</strong> two-year YH Java Developer programme in June 2026 —
-          400p, with distinction (VG) in IT security, Java backend and the thesis project. Before that:
-          12+ years in IT operations at IBM, TeleComputing/PwC, PostNord, and Folksam.
-        </p>
-        <p>
-          That background means I understand how production systems actually behave. At <strong>56N Software AB</strong>
-          (LIA internship), I found critical security vulnerabilities on my own initiative — plaintext credentials
-          in version control and a publicly exposed super-admin registration endpoint — and bridged a
-          Sweden–India dev team.
-        </p>
-        <p>
-          Gaming has been part of my life for 30+ years — started on a 386 at five.
-          It's the reason I got into computers, learned to code, and started building tools and game systems.
-          Along the way: KTH courses in C and embedded electronics (PIC microcontrollers, a taste of assembly),
-          and a few years building electronic instruments in Max/MSP while co-organising
-          <em>Syntax Error</em>, a gaming-music club night.
-        </p>
+      <footer class="window-status">Stockholm &middot; Sweden</footer>
+    </section>
+    <section class="portfolio-window" id="experience" aria-labelledby="heading-experience" data-title="Experience" data-icon="experience">
+      <nav class="window-nav" aria-label="Experience shortcuts"><a href="#skills">Technical Skills</a><a href="#contact">Contact</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-experience">
+        <h2 id="heading-experience">Experience</h2>
+        <h3>56N Software AB &middot; LIA internship</h3>
+        <p>Worked on an AI SaaS product using Spring Boot and bridged a Sweden&ndash;India development team. Independently identified and escalated critical security issues, including plaintext credentials in version control and an exposed super-admin registration endpoint.</p>
+        <h3>IT operations &middot; 12+ years</h3>
+        <p>IBM, TeleComputing/PwC, PostNord and Folksam. Experience with incident handling, legacy systems, supplier coordination and regulated environments.</p>
+        <h3>Nackademin &middot; Java Developer</h3>
+        <p>Graduated June 2026 from the two-year, 400-point YH programme, with distinction (VG) in IT security, Java backend and the thesis project.</p>
       </div>
-      <div class="about-stats">
-        <div class="stat-card">
-          <div class="stat-number">12+</div>
-          <div class="stat-label">Years in IT operations (IBM, PostNord, Folksam)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">2026</div>
-          <div class="stat-label">Graduated Nackademin — YH Java Developer</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">30+</div>
-          <div class="stat-label">Years of gaming — the original reason I code</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">LIA</div>
-          <div class="stat-label">56N Software AB — AI SaaS, Spring Boot, security analysis</div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="skills" aria-labelledby="heading-skills" data-title="Technical Skills" data-icon="skills">
+      <div class="window-content" tabindex="0" aria-labelledby="heading-skills">
+        <h2 id="heading-skills" class="visually-hidden">Technical Skills</h2>
+        <dl class="skill-list">
+          <div><dt>Languages</dt><dd><ul><li>Java (primary)</li><li>TypeScript / JavaScript</li><li>Python</li><li>C</li><li>C++</li><li>Assembly (basics)</li></ul></dd></div>
+          <div><dt>Backend</dt><dd><ul><li>Java 21, Spring Boot 3</li><li>Spring Security &amp; JWT</li><li>REST API / OpenAPI</li><li>JUnit, Maven</li><li>Node.js, NestJS</li></ul></dd></div>
+          <div><dt>Frontend</dt><dd><ul><li>React 18, TypeScript</li><li>Tailwind CSS, Vite</li><li>HTML / CSS / JS</li><li>Electron</li></ul></dd></div>
+          <div><dt>Databases</dt><dd><ul><li>MongoDB Atlas</li><li>PostgreSQL / SQL</li><li>NoSQL concepts</li></ul></dd></div>
+          <div><dt>DevOps &amp; Tools</dt><dd><ul><li>Git, GitHub API</li><li>Docker, Kubernetes</li><li>CI/CD — GitHub Actions</li><li>Linux (Debian)</li><li>Railway, Vercel</li><li>IntelliJ, Maven</li></ul></dd></div>
+          <div><dt>AI &amp; Integration</dt><dd><ul><li>LLM APIs — Claude, OpenAI, Gemini</li><li>RAG — Qdrant, embeddings, LiteLLM</li><li>FastAPI / Python pipelines</li><li>MCP servers &amp; agent flows</li><li>OAuth 2.0 / OIDC</li></ul></dd></div>
+          <div><dt>Game &amp; Modding</dt><dd><ul><li>NeoForge / Java modding</li><li>Unreal Engine (self-studied)</li></ul></dd></div>
+          <div><dt>Process &amp; Ops</dt><dd><ul><li>ITIL incident management</li><li>SAFe / Agile / Scrum / Kanban</li><li>PM3 object management</li><li>GDPR breach reporting</li><li>Supplier coordination</li></ul></dd></div>
+          <div><dt>Languages (Spoken)</dt><dd><ul><li>Swedish — native</li><li>English — fluent</li></ul></dd></div>
+        </dl>
       </div>
-    </div>
-  </section>
-
-  <!-- ENJOY -->
-  <section class="enjoy-section fade-in">
-    <p class="section-label">What I enjoy building</p>
-    <ul class="enjoy-list">
-      <li>Interconnected gameplay systems</li>
-      <li>Automation mechanics</li>
-      <li>Developer tooling</li>
-      <li>Simulation-style logic</li>
-      <li>Backend architecture</li>
-    </ul>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="projects">
-    <p class="section-label">Projects</p>
-    <h2>Things I've built</h2>
-    <div class="divider"></div>
-    <div class="projects-grid">
-
-      <!-- Hydroponicraft (featured) -->
-      <div class="project-card featured fade-in">
-        <div class="project-header">
-          <div class="project-name-row">
-            <div class="project-name">Hydroponicraft</div>
-            <span class="featured-badge">Featured</span>
-          </div>
-          <a href="https://github.com/Winterunmute/hydroponicraft" class="project-link" title="GitHub" target="_blank" rel="noopener">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-        </div>
+    </section>
+    <section class="portfolio-window" id="projects" aria-labelledby="heading-projects" data-title="Projects" data-icon="projects">
+      <nav class="window-nav" aria-label="Projects shortcuts"><span class="directory-path"><span class="icon icon-projects" aria-hidden="true"></span>Desktop / Projects</span></nav>
+      <div class="window-content directory" tabindex="0" aria-labelledby="heading-projects">
+        <h2 id="heading-projects" class="visually-hidden">Projects</h2>
+        <div class="directory-header" aria-hidden="true"><span>Project</span><span>Type</span></div>
+        <ul class="project-list">
+          <li><a href="#hydroponicraft"><span class="icon icon-hydroponicraft" aria-hidden="true"></span><span class="project-row-text"><strong>Hydroponicraft</strong><span>a Java automation mod for Minecraft</span></span><span class="project-type">Minecraft mod</span></a></li>
+          <li><a href="#pantry-tracker"><span class="icon icon-pantry-tracker" aria-hidden="true"></span><span class="project-row-text"><strong>Pantry Tracker</strong><span>a household inventory and recipe app</span></span><span class="project-type">Web application</span></a></li>
+          <li><a href="#foxhole"><span class="icon icon-foxhole" aria-hidden="true"></span><span class="project-row-text"><strong>Foxhole Artillery Calculator</strong><span>a calculator and overlay for Foxhole</span></span><span class="project-type">Game utility</span></a></li>
+          <li><a href="#seele"><span class="icon icon-seele" aria-hidden="true"></span><span class="project-row-text"><strong>SEELE</strong><span>a Windows tray app for development workflows</span></span><span class="project-type">Developer tool</span></a></li>
+          <li><a href="#magi"><span class="icon icon-magi" aria-hidden="true"></span><span class="project-row-text"><strong>MAGI</strong><span>a local RAG-based memory agent</span></span><span class="project-type">AI tool</span></a></li>
+          <li><a href="#zero-system"><span class="icon icon-zero-system" aria-hidden="true"></span><span class="project-row-text"><strong>Zero System / Haro</strong><span>a Linux pipeline runner with a Windows dispatcher</span></span><span class="project-type">Automation tool</span></a></li>
+        </ul>
+      </div>
+      <footer class="window-status">6 projects</footer>
+    </section>
+    <section class="portfolio-window" id="contact" aria-labelledby="heading-contact" data-title="Contact" data-icon="contact" data-fixed>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-contact">
+        <h2 id="heading-contact">Contact</h2>
+        <p>Available for backend, systems and platform roles in Stockholm.</p>
+        <ul class="contact-list">
+          <li><a href="mailto:RickardBorchers@gmail.com"><span class="icon icon-contact" aria-hidden="true"></span><span>RickardBorchers@gmail.com</span></a></li>
+          <li><a href="https://github.com/Winterunmute" target="_blank" rel="noopener"><span class="icon icon-github" aria-hidden="true"></span><span>GitHub</span></a></li>
+          <li><a href="https://linkedin.com/in/rickard-borchers" target="_blank" rel="noopener"><span class="icon icon-linkedin" aria-hidden="true"></span><span>LinkedIn</span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="portfolio-window" id="hydroponicraft" aria-labelledby="heading-hydroponicraft" data-title="Hydroponicraft" data-icon="hydroponicraft">
+      <nav class="window-nav" aria-label="Hydroponicraft shortcuts"><a href="#projects">↑ All projects</a><a href="https://github.com/Winterunmute/hydroponicraft" target="_blank" rel="noopener">View source on GitHub</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-hydroponicraft">
+        <h2 id="heading-hydroponicraft">Hydroponicraft</h2>
+        <p class="project-status">Featured</p>
         <p class="project-summary">NeoForge Minecraft mod with deep Create mod integration — full automation pipeline from hydroponics farming to explosive excavation.</p>
-        <div class="featured-body">
+        <div class="project-details">
           <div>
-            <div class="project-bullets-label">Interesting parts</div>
+            <h3>Interesting parts</h3>
             <ul class="project-bullets">
               <li>Generalized harvesting logic across vanilla and mod-added crops</li>
               <li>Tiered growth solutions — 1x to 4x speed with nutrient fluid production chain</li>
@@ -1045,7 +107,7 @@
             </ul>
           </div>
           <div>
-            <div class="project-bullets-label">Technical challenges</div>
+            <h3>Technical challenges</h3>
             <ul class="project-bullets">
               <li>Generalized harvesting logic that doesn't hardcode each block type</li>
               <li>Automation progression balancing without breaking gameplay pacing</li>
@@ -1054,26 +116,23 @@
             </ul>
           </div>
         </div>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">Java</span>
           <span class="tag">NeoForge</span>
           <span class="tag">Create Mod</span>
           <span class="tag">Minecraft 1.21.1</span>
         </div>
       </div>
-
-      <!-- Pantry Tracker -->
-      <div class="project-card featured fade-in">
-        <div class="project-header">
-          <div class="project-name-row">
-            <div class="project-name">Pantry Tracker</div>
-            <span class="featured-badge">Graduation project</span>
-          </div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="pantry-tracker" aria-labelledby="heading-pantry-tracker" data-title="Pantry Tracker" data-icon="pantry-tracker">
+      <nav class="window-nav" aria-label="Pantry Tracker shortcuts"><a href="#projects">↑ All projects</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-pantry-tracker">
+        <h2 id="heading-pantry-tracker">Pantry Tracker</h2>
+        <p class="project-status">Graduation project</p>
         <p class="project-summary">Fullstack household inventory app — graduation thesis with barcode scanning, recipe integration, and live deals.</p>
-        <div class="featured-body">
+        <div class="project-details">
           <div>
-            <div class="project-bullets-label">Interesting parts</div>
+            <h3>Interesting parts</h3>
             <ul class="project-bullets">
               <li>JWT auth with refresh token rotation</li>
               <li>Barcode scanning for instant item lookup</li>
@@ -1086,7 +145,7 @@
             <p class="project-challenge"><strong>Technical challenge:</strong> Aggregating two external recipe APIs with server-side caching to avoid rate limits and keep responses fast.</p>
           </div>
         </div>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">Spring Boot 3</span>
           <span class="tag">Java 21</span>
           <span class="tag">React 18</span>
@@ -1096,52 +155,14 @@
           <span class="tag">GitHub Actions</span>
         </div>
       </div>
-
-      <!-- Perihelion Vigil -->
-      <div class="project-card featured fade-in">
-        <div class="project-header">
-          <div class="project-name-row">
-            <div class="project-name">Perihelion Vigil</div>
-            <span class="featured-badge">In Development</span>
-          </div>
-        </div>
-        <p class="project-summary">
-          A space-RPG built by one person. Low-poly ships, phosphor terminals, a world you
-          <em>operate</em> rather than watch — you sit at the console, read the sensors, and write to the
-          machine that flies the ship.
-        </p>
-        <div class="featured-body">
-          <div>
-            <div class="project-bullets-label">Interesting parts</div>
-            <ul class="project-bullets">
-              <li><strong>HeliOS</strong> — an in-world scripting language built from scratch: lexer, two-pass parser, coroutine-based executor</li>
-              <li>Multi-CPU execution model — every in-game CPU runs its own program (program counter, variables, event queue) against shared world state</li>
-              <li><strong>HE-3 Extraktion</strong> — a standalone factory-game spinoff where writing better HeliOS code <em>is</em> the game; verified by headless self-tests</li>
-              <li>AI-native development: a custom Godot editor plugin + MCP bridge lets Claude co-build scenes directly in the editor</li>
-            </ul>
-          </div>
-          <div>
-            <p class="project-challenge"><strong>Technical challenge:</strong> Building a scripting VM where world events trigger the player's programs in real time — while an authoritative fixed-step simulation keeps the factory deterministic.</p>
-          </div>
-        </div>
-        <div class="project-tags">
-          <span class="tag">Godot 4</span>
-          <span class="tag">GDScript</span>
-          <span class="tag">HeliOS (custom VM)</span>
-          <span class="tag">MCP</span>
-          <span class="tag">Low-poly</span>
-        </div>
-        <a href="https://winterunmute.github.io/perihelion-vigil-devlog/" class="devlog-link" target="_blank" rel="noopener">Devlog →</a>
-      </div>
-
-      <!-- Foxhole Artillery Calculator -->
-      <div class="project-card fade-in">
-        <div class="project-header">
-          <div class="project-name">Foxhole Artillery Calculator</div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="foxhole" aria-labelledby="heading-foxhole" data-title="Foxhole Artillery Calculator" data-icon="foxhole">
+      <nav class="window-nav" aria-label="Foxhole Artillery Calculator shortcuts"><a href="#projects">↑ All projects</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-foxhole">
+        <h2 id="heading-foxhole">Foxhole Artillery Calculator</h2>
         <p class="project-summary">Firing solution calculator for in-game artillery — because the spreadsheet wasn't good enough.</p>
-        <img src="foxhole.png" alt="Foxhole Artillery Calculator" class="lightbox-img" style="width:100%;max-height:300px;object-fit:contain;border-radius:2px;display:block;cursor:zoom-in;">
-        <div class="project-bullets-label">Interesting parts</div>
+        <a class="screenshot" href="foxhole.png" target="_blank" rel="noopener" aria-label="Open Foxhole Artillery Calculator screenshot at full size"><img src="foxhole.png" alt="Foxhole Artillery Calculator screenshot" loading="lazy"></a>
+        <h3>Interesting parts</h3>
         <ul class="project-bullets">
           <li>Three complete builds: HTML page → Electron overlay → Android PWA/Cordova</li>
           <li>Trigonometric firing solution math tuned per platform</li>
@@ -1149,7 +170,7 @@
           <li>Android build runs offline as an installable PWA</li>
         </ul>
         <p class="project-challenge"><strong>Technical challenge:</strong> Adapting the same core calculation logic to three radically different deployment targets while keeping each version platform-native.</p>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">HTML/CSS/JS</span>
           <span class="tag">Electron</span>
           <span class="tag">PWA</span>
@@ -1157,15 +178,14 @@
           <span class="tag">Android</span>
         </div>
       </div>
-
-      <!-- SEELE -->
-      <div class="project-card fade-in">
-        <div class="project-header">
-          <div class="project-name">SEELE</div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="seele" aria-labelledby="heading-seele" data-title="SEELE" data-icon="seele">
+      <nav class="window-nav" aria-label="SEELE shortcuts"><a href="#projects">↑ All projects</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-seele">
+        <h2 id="heading-seele">SEELE</h2>
         <p class="project-summary">Personal dev workflow tool — project launcher, git manager, AI scheduler, and system monitor in one Windows tray app.</p>
-        <img src="seele.png" alt="SEELE" class="lightbox-img" style="width:100%;max-height:300px;object-fit:contain;border-radius:2px;display:block;cursor:zoom-in;">
-        <div class="project-bullets-label">Interesting parts</div>
+        <a class="screenshot" href="seele.png" target="_blank" rel="noopener" aria-label="Open SEELE screenshot at full size"><img src="seele.png" alt="SEELE screenshot" loading="lazy"></a>
+        <h3>Interesting parts</h3>
         <ul class="project-bullets">
           <li>Git management via GitHub API (init, commit, push) without leaving the app</li>
           <li>Scheduled AI prompts that run automatically on a timer</li>
@@ -1174,21 +194,20 @@
           <li>Built entirely to scratch my own itch</li>
         </ul>
         <p class="project-challenge"><strong>Technical challenge:</strong> Coordinating async scheduled tasks and GitHub API calls inside a single Electron main process without blocking the UI.</p>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">Electron</span>
           <span class="tag">Node.js</span>
           <span class="tag">GitHub API</span>
           <span class="tag">Windows</span>
         </div>
       </div>
-
-      <!-- MAGI -->
-      <div class="project-card fade-in">
-        <div class="project-header">
-          <div class="project-name">MAGI</div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="magi" aria-labelledby="heading-magi" data-title="MAGI" data-icon="magi">
+      <nav class="window-nav" aria-label="MAGI shortcuts"><a href="#projects">↑ All projects</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-magi">
+        <h2 id="heading-magi">MAGI</h2>
         <p class="project-summary">RAG-based personal memory agent — make the model <em>personal</em> instead of smarter.</p>
-        <div class="project-bullets-label">Interesting parts</div>
+        <h3>Interesting parts</h3>
         <ul class="project-bullets">
           <li>Harvests finished dev conversations and distils each into structured memories (problem / solution / context) via LLM</li>
           <li>Local embeddings (BGE sentence-transformers) stored in Qdrant, metadata in SQLite</li>
@@ -1196,7 +215,7 @@
           <li>Config-driven and portable — designed to run fully local on dedicated inference hardware</li>
         </ul>
         <p class="project-challenge"><strong>Technical challenge:</strong> Ranking which past memories are actually worth spending context window on — retrieval that's too eager is as useless as no memory at all.</p>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">Python</span>
           <span class="tag">Qdrant</span>
           <span class="tag">sentence-transformers</span>
@@ -1204,14 +223,13 @@
           <span class="tag">Claude API</span>
         </div>
       </div>
-
-      <!-- Zero System / Haro -->
-      <div class="project-card fade-in">
-        <div class="project-header">
-          <div class="project-name">Zero System / Haro</div>
-        </div>
+    </section>
+    <section class="portfolio-window" id="zero-system" aria-labelledby="heading-zero-system" data-title="Zero System / Haro" data-icon="zero-system">
+      <nav class="window-nav" aria-label="Zero System / Haro shortcuts"><a href="#projects">↑ All projects</a></nav>
+      <div class="window-content" tabindex="0" aria-labelledby="heading-zero-system">
+        <h2 id="heading-zero-system">Zero System / Haro</h2>
         <p class="project-summary">Linux automation platform — a Debian daemon runs task pipelines dispatched from Windows, with zero cloud dependency.</p>
-        <div class="project-bullets-label">Interesting parts</div>
+        <h3>Interesting parts</h3>
         <ul class="project-bullets">
           <li>systemd-managed daemon with inotify event-driven pipeline execution</li>
           <li>Tasks dispatched over a Syncthing-synced folder — the filesystem is the queue</li>
@@ -1219,7 +237,7 @@
           <li>Terminal dashboard for real-time monitoring</li>
         </ul>
         <p class="project-challenge"><strong>Technical challenge:</strong> Reliable cross-machine hand-off with no shared network service — every step has to tolerate sync lag and partial writes.</p>
-        <div class="project-tags">
+        <div class="project-tags" aria-label="Technologies">
           <span class="tag">Linux</span>
           <span class="tag">Debian</span>
           <span class="tag">systemd</span>
@@ -1227,237 +245,88 @@
           <span class="tag">Syncthing</span>
         </div>
       </div>
-
-    </div>
-  </section>
-
-  <!-- SKILLS -->
-  <section id="skills">
-    <p class="section-label">Skills</p>
-    <h2>Tech I work with</h2>
-    <div class="divider"></div>
-    <div class="skills-grid">
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Languages</div>
-        <div class="skill-list">
-          <span class="skill-item">Java (primary)</span>
-          <span class="skill-item">TypeScript / JavaScript</span>
-          <span class="skill-item">Python</span>
-          <span class="skill-item">C</span>
-          <span class="skill-item">C++</span>
-          <span class="skill-item">Assembly (basics)</span>
+    </section>
+    <section class="portfolio-window" id="find" aria-labelledby="heading-find" data-title="Find" data-icon="find">
+      <div class="window-content" tabindex="0" aria-labelledby="heading-find">
+        <h2 id="heading-find">Find</h2>
+        <form class="utility-form" id="find-form">
+          <label for="find-query">Search projects and skills</label>
+          <div><input type="search" id="find-query" autocomplete="off"><button type="submit">Find</button></div>
+        </form>
+        <p id="find-status" role="status"></p>
+        <ul class="find-results" id="find-results"></ul>
+      </div>
+    </section>
+    <section class="portfolio-window" id="help" aria-labelledby="heading-help" data-title="About this Portfolio" data-icon="help">
+      <div class="window-content" tabindex="0" aria-labelledby="heading-help">
+        <h2 id="heading-help">About this Portfolio</h2>
+        <p>This desktop is Rickard Borchers&rsquo;s portfolio. Open a shortcut or choose an item from Start.</p>
+        <ul>
+          <li>Use <a href="#projects">Projects</a> to browse the project directory, or <a href="#find">Find</a> to search projects and skills.</li>
+          <li>On larger screens, drag a title bar to move a window or drag its lower-right corner to resize it. The focused title area and resize handle also respond to arrow keys.</li>
+          <li>Use the taskbar to restore minimized windows and Show Desktop to return to the shortcuts.</li>
+          <li><a href="#run">Run</a> opens a small command prompt. Type <code>help</code> to see its commands.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="portfolio-window" id="run" aria-labelledby="heading-run" data-title="Run&hellip;" data-icon="run">
+      <div class="window-content" tabindex="0" aria-labelledby="heading-run">
+        <h2 id="heading-run">Run&hellip;</h2>
+        <div class="terminal">
+          <div id="terminal-output" class="terminal-output" tabindex="0" aria-label="Command output" role="log"><p>Type <kbd>help</kbd> for available commands.</p></div>
+          <form id="run-form">
+            <span aria-hidden="true">RB&gt;</span>
+            <input id="run-command" type="text" aria-label="Portfolio command" autocomplete="off" spellcheck="false">
+            <button type="submit">Run</button>
+          </form>
         </div>
       </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Backend</div>
-        <div class="skill-list">
-          <span class="skill-item">Java 21, Spring Boot 3</span>
-          <span class="skill-item">Spring Security &amp; JWT</span>
-          <span class="skill-item">REST API / OpenAPI</span>
-          <span class="skill-item">JUnit, Maven</span>
-          <span class="skill-item">Node.js, NestJS</span>
-        </div>
+    </section>
+  </main>
+  <footer class="taskbar" id="taskbar" hidden>
+    <button type="button" id="start" class="start-button" aria-expanded="false" aria-controls="start-menu"><span class="brand-mark" aria-hidden="true">RB</span> Start</button>
+    <button type="button" id="show-desktop" class="desktop-button" aria-label="Show Desktop" title="Show Desktop"><span class="icon icon-desktop" aria-hidden="true"></span></button>
+    <div class="task-list" id="tasks" role="group" aria-label="Open windows"></div>
+    <div class="system-tray"><time id="clock"></time></div>
+    <nav class="start-menu" id="start-menu" aria-label="Start menu" hidden>
+      <div class="start-identity">Rickard <strong>Borchers</strong></div>
+      <div class="menu-items">
+      <ul>
+        <li><details class="menu-folder">
+          <summary><span class="icon icon-projects" aria-hidden="true"></span><span>Programs</span></summary>
+          <ul>
+            <li><a href="#projects"><span class="icon icon-projects" aria-hidden="true"></span><span>All Projects</span></a></li>
+            <li><a href="#hydroponicraft"><span class="icon icon-hydroponicraft" aria-hidden="true"></span><span>Hydroponicraft</span></a></li>
+            <li><a href="#pantry-tracker"><span class="icon icon-pantry-tracker" aria-hidden="true"></span><span>Pantry Tracker</span></a></li>
+            <li><a href="#foxhole"><span class="icon icon-foxhole" aria-hidden="true"></span><span>Foxhole Artillery Calculator</span></a></li>
+            <li><a href="#seele"><span class="icon icon-seele" aria-hidden="true"></span><span>SEELE</span></a></li>
+            <li><a href="#magi"><span class="icon icon-magi" aria-hidden="true"></span><span>MAGI</span></a></li>
+            <li><a href="#zero-system"><span class="icon icon-zero-system" aria-hidden="true"></span><span>Zero System / Haro</span></a></li>
+          </ul>
+        </details></li>
+        <li><details class="menu-folder">
+          <summary><span class="icon icon-about" aria-hidden="true"></span><span>Documents</span></summary>
+          <ul>
+            <li><a href="#about"><span class="icon icon-about" aria-hidden="true"></span><span>About Me</span></a></li>
+            <li><a href="#experience"><span class="icon icon-experience" aria-hidden="true"></span><span>Experience</span></a></li>
+            <li><a href="#skills"><span class="icon icon-skills" aria-hidden="true"></span><span>Technical Skills</span></a></li>
+          </ul>
+        </details></li>
+        <li><details class="menu-folder">
+          <summary><span class="icon icon-favorites" aria-hidden="true"></span><span>Favorites</span></summary>
+          <ul>
+            <li><a href="https://github.com/Winterunmute" target="_blank" rel="noopener"><span class="icon icon-github" aria-hidden="true"></span><span>GitHub</span></a></li>
+            <li><a href="https://linkedin.com/in/rickard-borchers" target="_blank" rel="noopener"><span class="icon icon-linkedin" aria-hidden="true"></span><span>LinkedIn</span></a></li>
+          </ul>
+        </details></li>
+      </ul>
+      <ul>
+        <li><a href="#find"><span class="icon icon-find" aria-hidden="true"></span><span>Find&hellip;</span></a></li>
+        <li><a href="#help"><span class="icon icon-help" aria-hidden="true"></span><span>Help</span></a></li>
+        <li><a href="#run"><span class="icon icon-run" aria-hidden="true"></span><span>Run&hellip;</span></a></li>
+      </ul>
       </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Frontend</div>
-        <div class="skill-list">
-          <span class="skill-item">React 18, TypeScript</span>
-          <span class="skill-item">Tailwind CSS, Vite</span>
-          <span class="skill-item">HTML / CSS / JS</span>
-          <span class="skill-item">Electron</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Databases</div>
-        <div class="skill-list">
-          <span class="skill-item">MongoDB Atlas</span>
-          <span class="skill-item">PostgreSQL / SQL</span>
-          <span class="skill-item">NoSQL concepts</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">DevOps &amp; Tools</div>
-        <div class="skill-list">
-          <span class="skill-item">Git, GitHub API</span>
-          <span class="skill-item">Docker, Kubernetes</span>
-          <span class="skill-item">CI/CD — GitHub Actions</span>
-          <span class="skill-item">Linux (Debian)</span>
-          <span class="skill-item">Railway, Vercel</span>
-          <span class="skill-item">IntelliJ, Maven</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">AI &amp; Integration</div>
-        <div class="skill-list">
-          <span class="skill-item">LLM APIs — Claude, OpenAI, Gemini</span>
-          <span class="skill-item">RAG — Qdrant, embeddings, LiteLLM</span>
-          <span class="skill-item">FastAPI / Python pipelines</span>
-          <span class="skill-item">MCP servers &amp; agent flows</span>
-          <span class="skill-item">OAuth 2.0 / OIDC</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Game &amp; Modding</div>
-        <div class="skill-list">
-          <span class="skill-item">NeoForge / Java modding</span>
-          <span class="skill-item">Unreal Engine (self-studied)</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Process &amp; Ops</div>
-        <div class="skill-list">
-          <span class="skill-item">ITIL incident management</span>
-          <span class="skill-item">SAFe / Agile / Scrum / Kanban</span>
-          <span class="skill-item">PM3 object management</span>
-          <span class="skill-item">GDPR breach reporting</span>
-          <span class="skill-item">Supplier coordination</span>
-        </div>
-      </div>
-
-      <div class="skill-group fade-in">
-        <div class="skill-group-title">Languages (Spoken)</div>
-        <div class="skill-list">
-          <span class="skill-item">Swedish — native</span>
-          <span class="skill-item">English — fluent</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact">
-    <p class="section-label">Contact</p>
-    <h2>Let's talk</h2>
-    <div class="divider"></div>
-    <p class="contact-sub">
-      Graduated June 2026 — available immediately. Open to backend, systems and
-      platform roles in Stockholm. Reach out directly — I reply fast.
-    </p>
-    <div class="contact-links fade-in">
-      <a href="mailto:RickardBorchers@gmail.com" class="contact-item">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        RickardBorchers@gmail.com
-      </a>
-      <a href="https://linkedin.com/in/rickard-borchers" class="contact-item" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        linkedin.com/in/rickard-borchers
-      </a>
-      <a href="https://github.com/Winterunmute" class="contact-item" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-        GitHub
-      </a>
-    </div>
-  </section>
-
-  <footer>
-    <div class="footer-title">RB_TERMINAL</div>
-    <span>// Rickard Borchers — Stockholm — transmitted from low orbit, 2026<span class="cursor">_</span></span>
-    <br>
-    <a class="egg" href="https://winterunmute.github.io/drill-down/" target="_blank" rel="noopener">are you bored?</a>
+    </nav>
   </footer>
-
-  <script>
-    // Boot sequence — types the init log, then reveals the hero
-    (function () {
-      var bootEl = document.getElementById('boot-line');
-      var full = '> INIT RB_TERMINAL v2026.YH ... OK\n> PHOSPHOR LINK NOMINAL';
-
-      if (!document.documentElement.classList.contains('booting')) {
-        bootEl.textContent = full;
-        return;
-      }
-
-      var i = 0;
-      function type() {
-        if (i <= full.length) {
-          bootEl.textContent = full.slice(0, i) + (i < full.length ? '█' : '');
-          var pause = full.charAt(i) === '\n' ? 260 : 14;
-          i++;
-          setTimeout(type, pause);
-        } else {
-          document.documentElement.classList.remove('booting');
-        }
-      }
-      setTimeout(type, 150);
-    })();
-
-    // Mobile nav toggle
-    const toggle = document.getElementById('nav-toggle');
-    const navLinks = document.getElementById('nav-links');
-
-    toggle.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
-    });
-
-    navLinks.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => navLinks.classList.remove('open'));
-    });
-
-    // Active nav link on scroll
-    const sections = document.querySelectorAll('section[id]');
-    const navAnchors = document.querySelectorAll('.nav-links a');
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navAnchors.forEach(a => {
-            a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
-          });
-        }
-      });
-    }, { threshold: 0.3, rootMargin: '-60px 0px -40% 0px' });
-
-    sections.forEach(s => observer.observe(s));
-
-    // Fade-in on scroll
-    const fadeEls = document.querySelectorAll('.fade-in');
-
-    const fadeObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          fadeObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-    fadeEls.forEach(el => fadeObserver.observe(el));
-
-    // Lightbox
-    document.querySelectorAll('.lightbox-img').forEach(function(img) {
-      img.addEventListener('click', function() {
-        var overlay = document.createElement('div');
-        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
-
-        var enlarged = document.createElement('img');
-        enlarged.src = img.src;
-        enlarged.alt = img.alt;
-        enlarged.style.cssText = 'max-width:90vw;max-height:90vh;object-fit:contain;border-radius:2px;box-shadow:0 8px 40px rgba(0,0,0,0.6);';
-
-        overlay.appendChild(enlarged);
-        document.body.appendChild(overlay);
-
-        function close() {
-          document.body.removeChild(overlay);
-          document.removeEventListener('keydown', onKey);
-        }
-
-        function onKey(e) { if (e.key === 'Escape') close(); }
-
-        overlay.addEventListener('click', close);
-        document.addEventListener('keydown', onKey);
-      });
-    });
-  </script>
-
 </body>
 </html>
